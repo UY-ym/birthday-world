@@ -285,6 +285,9 @@ html.bwc-lock{overflow:hidden}
 .bwc-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .bwc-photo figcaption{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;font-size:10px;color:#96707f;background:#fff8f1}
 .bwc-photo figcaption time{opacity:.75}
+.bwc-photo-cap{margin:0;padding:0 8px 8px;font-size:11px;line-height:1.5;color:#7d5f6c;background:#fff8f1;word-break:break-word}
+.bwc-cap-input{width:100%;border:1px solid #dcb6ab;border-radius:10px;background:#fffdf9;color:#6f5360;padding:9px 12px;font:inherit;font-size:12px;margin-bottom:10px;outline:none}
+.bwc-cap-input:focus{border-color:#c98e9d;box-shadow:0 0 0 2px rgba(201,142,157,.18)}
 .bwc-photo-broken{aspect-ratio:1/1;display:grid;place-items:center;font-size:11px;color:#b28b96}
 .bwc-del{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(60,40,50,.55);color:#fff;font-size:15px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s}
 .bwc-photo:hover .bwc-del,.bwc-photo:focus-within .bwc-del{opacity:1}
@@ -296,6 +299,11 @@ html.bwc-lock{overflow:hidden}
 .bwc-upload small{font-weight:500;color:#b1909b;font-size:10px}
 
 .bwc-empty{color:#ad8b96;font-size:12px;text-align:center;padding:18px 6px;margin:8px 0 0}
+
+.bwc-more{display:block;margin:16px auto 2px;border:1px dashed #d9b0a6;background:#fffaf4;color:#8d5f72;border-radius:999px;padding:9px 22px;font-size:12px;font-weight:800;cursor:pointer}
+.bwc-more:hover{background:#fff3ea}
+.bwc-more:disabled{opacity:.6;cursor:default}
+.bwc-more[hidden]{display:none}
 
 .bwc-composer{display:flex;gap:8px;align-items:flex-end}
 .bwc-composer.need-me{opacity:.6}
@@ -319,12 +327,19 @@ html.bwc-lock{overflow:hidden}
 
 .bwc-foot{padding:9px 20px;border-top:1px solid #f0d6cc;background:#fffaf4;font-size:10px;color:#b1909b;text-align:center}
 
+/* ===== 倒计时 + 两地距离 ===== */
+.bw-countdown{margin-top:6px;font-size:11px;color:#e6cdd8;letter-spacing:.02em}
+.bw-countdown .bw-cd{color:#ffe2c2;font-weight:800}
+.bw-countdown .bw-cd-sep{margin:0 6px;opacity:.5}
+
 .bwc-toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);z-index:90;background:rgba(60,40,52,.92);color:#fff7ee;font-size:12px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:80vw;text-align:center}
 .bwc-toast.show{opacity:1;transform:translate(-50%,0)}
 
 .bwc-viewer{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:18px;background:rgba(18,12,24,.92)}
 .bwc-viewer.open{display:grid}
 .bwc-viewer img{max-width:100%;max-height:92vh;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.55);background:#120e18}
+.bwc-viewer-inner{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.bwc-viewer-cap{margin:0;color:#f3e6da;font-size:13px;text-align:center;max-width:80vw;line-height:1.6}
 .bwc-viewer-x{position:absolute;top:16px;right:18px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .bwc-viewer-x:hover{background:rgba(255,255,255,.3)}
 
@@ -343,9 +358,44 @@ html.bwc-lock{overflow:hidden}
   .bwc-sub{font-size:10px}
 }
 
+.bw-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 28% 18%,#584b74 0,#332b4c 45%,#221d33 100%);color:#fff6e9;font-family:ui-rounded,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;transition:opacity .55s ease;opacity:1;text-align:center}
+.bw-splash.hide{opacity:0;pointer-events:none}
+.bw-splash-inner{max-width:520px}
+.bw-splash-badge{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,225,200,.35);background:rgba(255,255,255,.07);font-size:12px;letter-spacing:.12em}
+.bw-splash-title{margin:18px 0 8px;font-size:clamp(20px,4vw,28px);letter-spacing:.04em}
+.bw-splash-sub{margin:0;font-size:12px;color:#d9c8dd;letter-spacing:.04em}
+.bw-splash-dots{display:flex;justify-content:center;gap:7px;margin-top:22px}
+.bw-splash-dots i{width:7px;height:7px;border-radius:50%;background:#ffd9b8;animation:bwSplashDot 1s ease-in-out infinite alternate}
+.bw-splash-dots i:nth-child(2){animation-delay:.18s}
+.bw-splash-dots i:nth-child(3){animation-delay:.36s}
+@keyframes bwSplashDot{from{opacity:.25;transform:translateY(0)}to{opacity:1;transform:translateY(-6px)}}
+
 </style>
 </head>
 <body>
+<div class="bw-splash" id="bwSplash" role="status" aria-live="polite">
+  <div class="bw-splash-inner">
+    <div class="bw-splash-badge">1028 × 学姐</div>
+    <h1 class="bw-splash-title">小世界正在开门…</h1>
+    <p class="bw-splash-sub">照片和回忆有点多，稍微等一下下</p>
+    <div class="bw-splash-dots"><i></i><i></i><i></i></div>
+  </div>
+</div>
+<script>
+(function () {
+  function hide() {
+    var s = document.getElementById('bwSplash');
+    if (!s || s._done) return;
+    s._done = 1;
+    s.classList.add('hide');
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+  }
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(hide, 150); });
+  window.addEventListener('load', hide);
+  setTimeout(hide, 40000);
+})();
+</script>
+
 <div class="shell">
  <div class="bar"><div class="brand"><div class="brand-badge">⌂</div><div><div class="brand-title">1028 × 学姐 · 生日小世界 ♡</div><div class="brand-sub">A LITTLE WORLD, JUST FOR YOU</div></div></div><div class="chip" id="statusText">我们的海边 · 2026.11.23</div></div>
  <div class="game-frame">
@@ -732,6 +782,7 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
 
       <div class="bwc-body">
         <div class="bwc-view" id="bwcPhotosView">
+          <input class="bwc-cap-input" id="bwcCaption" maxlength="60" placeholder="给这次上传的照片配一句话（可留空）">
           <label class="bwc-upload" for="bwcFile">
             <span class="bwc-plus">＋</span>
             <span>添加照片</span>
@@ -740,6 +791,7 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
           <input type="file" id="bwcFile" accept="image/*" multiple hidden>
           <div class="bwc-grid" id="bwcGrid"></div>
           <p class="bwc-empty" id="bwcPhotoEmpty">还没有照片，先放一张吧。</p>
+          <button class="bwc-more" id="bwcMorePhotos" type="button" hidden>加载更多照片</button>
         </div>
 
         <div class="bwc-view" id="bwcMsgsView" hidden>
@@ -749,6 +801,7 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
           </div>
           <div class="bwc-msgs" id="bwcMsgs"></div>
           <p class="bwc-empty" id="bwcMsgEmpty">还没有留言，说第一句吧。</p>
+          <button class="bwc-more" id="bwcMoreMsgs" type="button" hidden>加载更多留言</button>
         </div>
 
         <div class="bwc-setup" id="bwcSetup" hidden>
@@ -760,7 +813,10 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     </section>
   </div>
   <div class="bwc-viewer" id="bwcViewer" hidden>
-    <img id="bwcViewerImg" alt="照片大图">
+    <div class="bwc-viewer-inner">
+      <img id="bwcViewerImg" alt="照片大图">
+      <p class="bwc-viewer-cap" id="bwcViewerCap"></p>
+    </div>
     <button class="bwc-viewer-x" id="bwcViewerClose" type="button" aria-label="关闭大图">×</button>
   </div>
   <div class="bwc-toast" id="bwcToast" role="status" aria-live="polite"></div>
@@ -785,8 +841,8 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     env: 'human-canidae-d3grp4cfk1c33c7fa',
     messages: 'bw_messages',
     photos: 'bw_photos',
-    messageLimit: 120,
-    photoLimit: 40
+    msgPage: 30,
+    photoPage: 40
   };
 
   var API = 'https://' + CONFIG.env + '.api.tcloudbasegateway.com';
@@ -825,6 +881,7 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
   /* ---------- 状态 ---------- */
   var token = '', tokenExp = 0, ready = false, bootPromise = null, bootError = '';
   var photos = [], messages = [];
+  var msgHasMore = false, photoHasMore = false;
   var opened = false, timer = null;
 
   var root, overlay, gridEl, msgsEl, statusEl, photoCountEl, msgCountEl, viewer, viewerImg;
@@ -862,6 +919,7 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     var m = String((err && (err.message || err.errMsg)) || err || '');
     var c = String((err && (err.code || (err.data && (err.data.code || err.data.error)))) || '');
     if (/LOGIN_TYPE_DISABLED/i.test(c) || /LOGIN_TYPE_DISABLED|login_type_disabled/i.test(m)) return '匿名登录还没开启';
+    if (/caption/i.test(m) && /does not exist|column/i.test(m)) return '照片表缺少 caption 字段（执行最新的 setup_pg.sql）';
     if (/does not exist|42P01|not find|RESOURCE_NOT_FOUND/i.test(m)) return '数据表还没建（先执行建表 SQL）';
     if (/permission denied|PERMISSION_DENIED|42501|JWT/i.test(m)) return '权限不足（检查 RLS 策略）';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '连不上（检查安全域名或网络）';
@@ -953,32 +1011,80 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
   }
 
   function loadMessages() {
+    var want = Math.max(CONFIG.msgPage, messages.length);
     return api('/v1/rdb/rest/' + CONFIG.messages + '?' + qs({
       room: 'eq.' + room,
       select: 'id,author,body,created_at',
       order: 'created_at.desc',
-      limit: CONFIG.messageLimit
-    })).then(function (rows) { messages = rows || []; });
+      limit: want + 1,
+      offset: 0
+    })).then(function (rows) {
+      rows = rows || [];
+      msgHasMore = rows.length > want;
+      messages = rows.slice(0, want);
+    });
+  }
+
+  function loadMoreMessages() {
+    var want = CONFIG.msgPage;
+    return api('/v1/rdb/rest/' + CONFIG.messages + '?' + qs({
+      room: 'eq.' + room,
+      select: 'id,author,body,created_at',
+      order: 'created_at.desc',
+      limit: want + 1,
+      offset: messages.length
+    })).then(function (rows) {
+      rows = rows || [];
+      msgHasMore = rows.length > want;
+      messages = messages.concat(rows.slice(0, want));
+      renderMessages();
+    });
   }
 
   function loadPhotos() {
+    var want = Math.max(CONFIG.photoPage, photos.length);
     return api('/v1/rdb/rest/' + CONFIG.photos + '?' + qs({
       room: 'eq.' + room,
-      select: 'id,author,created_at,thumb',
+      select: 'id,author,created_at,thumb,caption',
       order: 'created_at.desc',
-      limit: CONFIG.photoLimit
-    })).then(function (rows) { photos = rows || []; });
+      limit: want + 1,
+      offset: 0
+    })).then(function (rows) {
+      rows = rows || [];
+      photoHasMore = rows.length > want;
+      photos = rows.slice(0, want);
+    });
+  }
+
+  function loadMorePhotos() {
+    var want = CONFIG.photoPage;
+    return api('/v1/rdb/rest/' + CONFIG.photos + '?' + qs({
+      room: 'eq.' + room,
+      select: 'id,author,created_at,thumb,caption',
+      order: 'created_at.desc',
+      limit: want + 1,
+      offset: photos.length
+    })).then(function (rows) {
+      rows = rows || [];
+      photoHasMore = rows.length > want;
+      photos = photos.concat(rows.slice(0, want));
+      renderPhotos();
+    });
   }
 
   function refreshAll() {
     if (!ready) return Promise.resolve();
-    return Promise.all([loadMessages(), loadPhotos()]).then(function () {
+    var errors = [];
+    function safe(p) { return p.catch(function (err) { errors.push(err); }); }
+    return Promise.all([safe(loadMessages()), safe(loadPhotos())]).then(function () {
       renderPhotos();
       renderMessages();
-      setStatus('online');
-    }).catch(function (err) {
-      console.warn('[cloud] 刷新失败', err);
-      setStatus('offline', '⚡ ' + friendly(err));
+      if (errors.length) {
+        console.warn('[cloud] 刷新失败', errors[0]);
+        setStatus('offline', '⚡ ' + friendly(errors[0]));
+      } else {
+        setStatus('online');
+      }
     });
   }
 
@@ -992,12 +1098,15 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
         '<button type="button" class="bwc-photo-open" data-photo="' + escapeHtml(p.id) + '" aria-label="查看大图">' +
         '<img src="' + src + '" alt="我们的小照片" loading="lazy"></button>' +
         '<figcaption><span>' + author + '</span><time>' + timeText(p.created_at) + '</time></figcaption>' +
+        (p.caption ? '<p class="bwc-photo-cap">' + escapeHtml(p.caption) + '</p>' : '') +
         '<button class="bwc-del" type="button" data-del-photo="' + escapeHtml(p.id) + '" aria-label="删除这张照片">×</button>' +
         '</figure>';
     }).join('');
     if (photoCountEl) photoCountEl.textContent = String(photos.length);
     var empty = $('bwcPhotoEmpty');
     if (empty) empty.hidden = photos.length > 0;
+    var more = $('bwcMorePhotos');
+    if (more) more.hidden = !photoHasMore;
   }
 
   function renderMessages() {
@@ -1014,6 +1123,8 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     if (msgCountEl) msgCountEl.textContent = String(messages.length);
     var empty = $('bwcMsgEmpty');
     if (empty) empty.hidden = messages.length > 0;
+    var more = $('bwcMoreMsgs');
+    if (more) more.hidden = !msgHasMore;
   }
 
   /* ---------- 图片压缩 ---------- */
@@ -1055,14 +1166,16 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     });
   }
 
-  function uploadOne(file, label) {
+  function uploadOne(file, label, caption) {
     toast(label + ' 处理中…');
     return makePhoto(file).then(function (out) {
       if (!out.full) throw new Error('图片太小或格式不支持');
+      var doc = { room: room, author: me || '1028', thumb: out.thumb, full_image: out.full };
+      if (caption) doc.caption = caption;
       return api('/v1/rdb/rest/' + CONFIG.photos, {
         method: 'POST',
         prefer: 'return=minimal',
-        body: { room: room, author: me || '1028', thumb: out.thumb, full_image: out.full }
+        body: doc
       });
     });
   }
@@ -1074,11 +1187,14 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     if (!files.length) { toast('请选择图片文件'); return Promise.resolve(); }
     if (!me) { toast('先选一下你是 1028 还是学姐'); return Promise.resolve(); }
     if (!ready) { toast('云端还没连上，稍等一下'); return Promise.resolve(); }
+    var capEl = $('bwcCaption');
+    var caption = capEl ? String(capEl.value || '').trim().slice(0, 60) : '';
     var chain = Promise.resolve();
     files.forEach(function (f, i) {
-      chain = chain.then(function () { return uploadOne(f, '第 ' + (i + 1) + '/' + files.length + ' 张'); });
+      chain = chain.then(function () { return uploadOne(f, '第 ' + (i + 1) + '/' + files.length + ' 张', caption); });
     });
     return chain.then(function () {
+      if (capEl && caption) capEl.value = '';
       toast('照片已经放进小相册啦');
       return refreshAll();
     }).catch(function (err) {
@@ -1136,11 +1252,14 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     viewer.classList.add('open');
     viewer.removeAttribute('hidden');
     viewerImg.removeAttribute('src');
-    api('/v1/rdb/rest/' + CONFIG.photos + '?' + qs({ id: 'eq.' + id, select: 'full_image' }))
+    var capEl = $('bwcViewerCap');
+    if (capEl) capEl.textContent = '';
+    api('/v1/rdb/rest/' + CONFIG.photos + '?' + qs({ id: 'eq.' + id, select: 'full_image,caption' }))
       .then(function (rows) {
         var row = rows && rows[0];
         if (!row || !row.full_image) throw new Error('图片不存在');
         viewerImg.src = 'data:image/jpeg;base64,' + row.full_image;
+        if (capEl) capEl.textContent = row.caption || '';
       }).catch(function (err) {
         toast('大图加载失败：' + friendly(err));
         closeViewer();
@@ -1151,6 +1270,8 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     viewer.classList.remove('open');
     viewer.setAttribute('hidden', '');
     if (viewerImg) viewerImg.removeAttribute('src');
+    var capEl = $('bwcViewerCap');
+    if (capEl) capEl.textContent = '';
   }
 
   /* ---------- 分享 ---------- */
@@ -1279,6 +1400,22 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
       refreshAll().then(function () { toast('已是最新'); });
     });
 
+    $('bwcMoreMsgs').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = '加载中…';
+      loadMoreMessages().catch(function (err) { toast('加载失败：' + friendly(err)); })
+        .then(function () { btn.disabled = false; btn.textContent = '加载更多留言'; });
+    });
+
+    $('bwcMorePhotos').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = '加载中…';
+      loadMorePhotos().catch(function (err) { toast('加载失败：' + friendly(err)); })
+        .then(function () { btn.disabled = false; btn.textContent = '加载更多照片'; });
+    });
+
     $('bwcShare').addEventListener('click', function () {
       var link = shareLink();
       if (!link) return;
@@ -1303,6 +1440,38 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     });
   }
 
+  /* ---------- 倒计时 + 两地距离 ---------- */
+  function initCountdown() {
+    var host = document.querySelector('.footer-info');
+    if (!host) return;
+    var el = document.createElement('div');
+    el.className = 'bw-countdown';
+    el.id = 'bwCountdown';
+    host.appendChild(el);
+
+    // 株洲 ↔ 抚州（江西）直线距离
+    var A = { lat: 27.835, lon: 113.134 }, B = { lat: 27.948, lon: 116.358 };
+    var toRad = Math.PI / 180;
+    var dLat = (B.lat - A.lat) * toRad, dLon = (B.lon - A.lon) * toRad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(A.lat * toRad) * Math.cos(B.lat * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    var km = Math.round(2 * 6371 * Math.asin(Math.sqrt(h)));
+
+    var target = new Date('2027-01-01T00:00:00+08:00').getTime();
+    function update() {
+      var now = Date.now();
+      var text;
+      if (now < target) {
+        text = '距离 2027.1.1 还有 ' + Math.ceil((target - now) / 86400000) + ' 天';
+      } else {
+        text = '2027.1.1 已经过去 ' + Math.floor((now - target) / 86400000) + ' 天';
+      }
+      el.innerHTML = '<span class="bw-cd">' + text + '</span><span class="bw-cd-sep">·</span>株洲 ↔ 抚州 约 ' + km + ' 公里';
+    }
+    update();
+    setInterval(update, 60000);
+  }
+
   function mount() {
     root = document.getElementById('bwCloudRoot');
     if (!root) { console.warn('[cloud] 页面里没有云端模块容器'); return; }
@@ -1318,6 +1487,7 @@ const roomCakeBtn=$('roomCakeDecor'); if(roomCakeBtn) roomCakeBtn.addEventListen
     $('bwcRoom').textContent = room;
     syncMeUI();
     bind();
+    initCountdown();
     if (isConfigured) setStatus('offline', '点「相册」开始连接');
     else setStatus('unconfigured');
     if (!isConfigured) {
